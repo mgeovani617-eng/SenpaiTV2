@@ -22,11 +22,12 @@ jobs:
             cp -rn extracted_repo/*/. .
           fi
 
-      - name: Enable AndroidX in gradle.properties
+      - name: Configure Gradle properties and memory
         run: |
           touch gradle.properties
           grep -q '^android.useAndroidX=' gradle.properties && sed -i 's/^android.useAndroidX=.*/android.useAndroidX=true/' gradle.properties || echo 'android.useAndroidX=true' >> gradle.properties
           grep -q '^android.enableJetifier=' gradle.properties && sed -i 's/^android.enableJetifier=.*/android.enableJetifier=true/' gradle.properties || echo 'android.enableJetifier=true' >> gradle.properties
+          grep -q '^org.gradle.jvmargs=' gradle.properties && sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3584m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8/' gradle.properties || echo 'org.gradle.jvmargs=-Xmx3584m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8' >> gradle.properties
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -43,7 +44,7 @@ jobs:
           chmod +x gradlew
 
       - name: Assemble Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
