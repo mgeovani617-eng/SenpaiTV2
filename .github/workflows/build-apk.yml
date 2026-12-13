@@ -29,6 +29,15 @@ jobs:
           grep -q '^android.enableJetifier=' gradle.properties && sed -i 's/^android.enableJetifier=.*/android.enableJetifier=true/' gradle.properties || echo 'android.enableJetifier=true' >> gradle.properties
           grep -q '^org.gradle.jvmargs=' gradle.properties && sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3584m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8/' gradle.properties || echo 'org.gradle.jvmargs=-Xmx3584m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8' >> gradle.properties
 
+      - name: Ensure launcher mipmap icons exist
+        run: |
+          ICON_B64="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "app/src/main/res/$dir"
+            [ -f "app/src/main/res/$dir/ic_launcher.png" ] || echo "$ICON_B64" | base64 -d > "app/src/main/res/$dir/ic_launcher.png"
+            [ -f "app/src/main/res/$dir/ic_launcher_round.png" ] || echo "$ICON_B64" | base64 -d > "app/src/main/res/$dir/ic_launcher_round.png"
+          done
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
